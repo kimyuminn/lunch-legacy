@@ -3,131 +3,214 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>수내 점심 레거시</title>
+<title>수내역 점심 레거시</title>
+<meta name="description" content="먼저 다녀간 사람이 남긴 수내역 점심 비법을 전수받고, 다음 사람에게 남기는 곳" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
 <style>
-  :root { --bg: #1d1b18; --paper: #f6eedc; --ink: #2b2620; --sub: #8a7f6c; --gold: #d4a64a; }
+  :root {
+    --paper: #f3f1ec;
+    --paper-deep: #e8e4da;
+    --ink: #16140f;
+    --ink-soft: #3f3b33;
+    --muted: #6a6558;
+    --rule: #d6d0c2;
+    --seal: #a8231b;
+    --seal-deep: #7e1912;
+    --pen: #23336e;
+    --serif: "Nanum Myeongjo", "AppleMyungjo", serif;
+    --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif;
+    --hand: "Nanum Pen Script", cursive;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0, #2e2a24, var(--bg) 70%); color: var(--paper);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif; }
-  button, input, textarea { font: inherit; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 48px 20px 80px; }
+  html { background: var(--paper); color: var(--ink); scrollbar-color: var(--rule) var(--paper); accent-color: var(--seal); }
+  body { margin: 0; word-break: keep-all; font: 400 15px/1.65 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--ink); color: var(--paper); }
+  input, textarea { caret-color: var(--seal); }
+  :focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-  header { text-align: center; }
-  header .seal { font-size: 42px; }
-  header h1 { margin: 6px 0 8px; font-size: 32px; letter-spacing: -0.5px; }
-  header p { margin: 0; color: #b8ad98; font-size: 15px; line-height: 1.6; }
+  .page { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 72px; max-width: 1180px; margin: 0 auto; padding: 64px 32px 96px; }
 
-  .actions { display: flex; gap: 10px; justify-content: center; margin: 28px 0 18px; flex-wrap: wrap; }
-  .btn { padding: 13px 22px; border-radius: 999px; border: 1px solid #5a5244; background: transparent; color: var(--paper); font-size: 15px; cursor: pointer; }
-  .btn:hover { background: #2f2b25; }
-  .btn.gold { background: var(--gold); border-color: var(--gold); color: #241d10; font-weight: 700; }
-  .btn.gold:hover { filter: brightness(1.05); }
+  /* 왼쪽: 제목과 규칙 */
+  .intro { position: sticky; top: 48px; align-self: start; }
+  .intro h1 { font: 800 44px/1.12 var(--serif); letter-spacing: -0.03em; margin: 0 0 20px; text-wrap: balance; }
+  .intro .lede { color: var(--ink-soft); margin: 0 0 32px; max-width: 30ch; }
+  .rules { border-top: 1.5px solid var(--ink); padding-top: 18px; margin-bottom: 32px; }
+  .rules h2 { font: 700 15px/1.4 var(--serif); margin: 0 0 12px; }
+  .rules ol { margin: 0; padding-left: 1.3em; color: var(--ink-soft); font-size: 14px; }
+  .rules li { margin-bottom: 6px; }
+  .rules li::marker { font-family: var(--serif); font-weight: 700; color: var(--seal); }
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; font-weight: 600; transition: background .2s var(--ease), color .2s var(--ease); }
+  .btn:hover { background: var(--paper-deep); }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn.solid:hover { background: var(--ink-soft); }
+  .btn.seal { background: var(--seal); border-color: var(--seal); color: #fff; }
+  .btn.seal:hover { background: var(--seal-deep); border-color: var(--seal-deep); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .count { margin-top: 28px; font-size: 13px; color: var(--muted); }
+  .count b { font: 800 22px/1 var(--serif); color: var(--ink); margin-right: 4px; }
 
-  .search { display: block; width: min(360px, 100%); margin: 0 auto 26px; padding: 10px 16px; border-radius: 999px; border: 1px solid #4a443a; background: #26231e; color: var(--paper); text-align: center; }
-  .search::placeholder { color: #7d745f; }
+  /* 오른쪽: 장부 */
+  .ledger { min-width: 0; }
 
-  .grid { columns: 3 280px; column-gap: 18px; }
-  .card { break-inside: avoid; margin: 0 0 18px; background: var(--paper); color: var(--ink); border-radius: 4px; padding: 20px 20px 16px; position: relative;
-    box-shadow: 0 10px 24px rgba(0,0,0,.35); transform: rotate(var(--r, 0deg)); transition: transform .2s; }
-  .card:hover { transform: rotate(0deg) translateY(-3px); }
-  .card::before { content: ''; position: absolute; top: -9px; left: 50%; width: 70px; height: 18px; transform: translateX(-50%) rotate(-2deg); background: rgba(212,166,74,.55); }
-  .no { font-size: 11px; letter-spacing: 2px; color: var(--sub); }
-  .card h3 { margin: 4px 0 8px; font-size: 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .card h3 a { font-size: 13px; color: var(--sub); text-decoration: none; white-space: nowrap; font-weight: 400; }
-  .card h3 a:hover { color: var(--ink); }
-  .order { font-size: 14px; }
-  .order b { color: #9c4a1a; }
-  .tip { font-family: "Nanum Pen Script", cursive; font-size: 25px; line-height: 1.25; margin: 10px 0 12px; color: #2a2a6e; word-break: keep-all; }
-  .foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #d3c7ac; padding-top: 10px; }
-  .sign { font-size: 12.5px; color: var(--sub); }
-  .sign b { color: var(--ink); }
-  .like { border: 1px solid #d3c7ac; background: transparent; border-radius: 999px; padding: 4px 10px; font-size: 12.5px; color: var(--ink); cursor: pointer; white-space: nowrap; }
-  .like.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .edit { border: 0; background: none; color: var(--sub); font-size: 12px; cursor: pointer; padding: 0 0 0 6px; text-decoration: underline; }
-  .sheet .btn.danger { color: #b42318; border-color: #e8b4ac; }
+  /* 오늘의 레거시 (뽑기) */
+  .drawn { position: relative; border: 1.5px solid var(--ink); background: var(--paper-deep); padding: 28px 32px 30px 120px; margin-bottom: 48px; min-height: 168px; overflow: hidden; }
+  .drawn[hidden] { display: none; }
+  .drawn .label { position: absolute; left: 32px; top: 30px; width: 64px; font: 700 13px/1.4 var(--serif); color: var(--seal); }
+  .drawn .close { position: absolute; right: 12px; top: 10px; border: 0; background: none; color: var(--muted); padding: 6px; }
+  .drawn .close:hover { color: var(--ink); }
+  .seal-mark { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; transition: transform .7s var(--ease), opacity .5s var(--ease); }
+  .drawn.open .seal-mark { transform: scale(1.6) rotate(-24deg); opacity: 0; }
+  .drawn .content { clip-path: inset(0 100% 0 0); transition: clip-path .9s var(--ease) .15s; }
+  .drawn.open .content { clip-path: inset(0 0 0 0); }
+  .drawn .content h3 { font: 800 26px/1.25 var(--serif); margin: 0 0 6px; letter-spacing: -0.02em; }
 
-  .empty { text-align: center; color: #9a907c; padding: 40px 0; line-height: 1.8; }
+  /* 쓰기 */
+  .composer { border: 1.5px solid var(--ink); background: #fbfaf7; padding: 28px 32px; margin-bottom: 48px; }
+  .composer[hidden] { display: none; }
+  .composer h2 { font: 800 22px/1.3 var(--serif); margin: 0 0 20px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-bottom: 6px; }
+  .field label span { color: var(--muted); font-weight: 400; }
+  .field input, .field textarea { width: 100%; border: 0; border-bottom: 1.5px solid var(--rule); background: transparent; padding: 8px 0; outline: none; transition: border-color .2s var(--ease); }
+  .field input:focus, .field textarea:focus { border-bottom-color: var(--ink); }
+  .field input::placeholder, .field textarea::placeholder { color: #8a8475; }
+  .field textarea { font: 400 26px/1.3 var(--hand); color: var(--pen); resize: vertical; min-height: 84px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .form-actions { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .form-actions .spacer { flex: 1; }
+  .text-btn { border: 0; background: none; padding: 6px 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+  .text-btn:hover { color: var(--ink); }
+  .text-btn.danger { color: var(--seal); }
+  .text-btn[hidden] { display: none; }
 
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 10; }
-  .modal-bg.show { display: flex; }
-  .sheet { background: var(--paper); color: var(--ink); width: min(420px, 100%); border-radius: 6px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
-  .sheet h2 { margin: 0 0 16px; font-size: 20px; }
-  .sheet label { display: block; font-size: 13px; color: var(--sub); margin: 12px 0 5px; }
-  .sheet input, .sheet textarea { width: 100%; padding: 10px 12px; border: 1px solid #d3c7ac; border-radius: 6px; background: #fffaf0; color: var(--ink); }
-  .sheet textarea { min-height: 80px; resize: vertical; font-family: "Nanum Pen Script", cursive; font-size: 22px; line-height: 1.3; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sheet .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-  .sheet .btn { color: var(--ink); border-color: #cbbfa4; padding: 9px 16px; font-size: 14px; }
-  .sheet .btn:hover { background: #efe5cf; }
-  .sheet .btn.gold:hover { background: var(--gold); }
+  .search { display: flex; align-items: center; gap: 10px; border-bottom: 1.5px solid var(--ink); padding: 4px 0 10px; margin-bottom: 8px; color: var(--muted); }
+  .search input { flex: 1; border: 0; background: transparent; outline: none; font-size: 16px; color: var(--ink); }
+  .search input::placeholder { color: #8a8475; }
 
-  /* 뽑기 */
-  .envelope { text-align: center; color: var(--paper); }
-  .envelope .big { font-size: 80px; animation: shake .5s ease-in-out infinite; }
-  .envelope p { color: #cfc4ad; }
-  @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
-  .reveal { width: min(360px, 100%); animation: pop .45s cubic-bezier(.2,1.4,.4,1); }
-  .reveal .card { --r: 0deg; margin: 0; }
-  .reveal .again { text-align: center; margin-top: 16px; }
-  @keyframes pop { from { transform: scale(.6) rotate(-6deg); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .entry { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 24px; padding: 30px 0 26px; border-bottom: 1px solid var(--rule); }
+  .entry .no { font: 800 30px/1 var(--serif); color: #b9b2a1; letter-spacing: -0.02em; padding-top: 4px; }
+  .entry.flash { animation: flash 1.6s var(--ease); }
+  @keyframes flash { from { background: var(--paper-deep); } to { background: transparent; } }
+  .entry h3 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font: 800 24px/1.3 var(--serif); margin: 0 0 4px; letter-spacing: -0.02em; }
+  .map { display: inline-flex; align-items: center; gap: 4px; font: 400 13px/1 var(--sans); color: var(--muted); text-decoration: none; }
+  .map:hover { color: var(--ink); text-decoration: underline; }
+  .map svg.i { width: 14px; height: 14px; }
+  .order { margin: 0; color: var(--ink-soft); }
+  .order b { font-weight: 600; color: var(--seal); margin-right: 6px; }
+  .tip { font: 400 29px/1.28 var(--hand); color: var(--pen); margin: 12px 0 14px; max-width: 34ch; word-break: keep-all; }
+  .meta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .meta .by b { color: var(--ink); font-weight: 600; }
+  .meta .grow { flex: 1; }
+  .take { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; font-size: 13px; font-weight: 600; transition: background .2s var(--ease), color .2s var(--ease); }
+  .take:hover { background: var(--paper-deep); }
+  .take.on { background: var(--seal); border-color: var(--seal); color: #fff; }
+  .take svg.i { width: 15px; height: 15px; }
 
-  footer { text-align: center; margin-top: 40px; font-size: 12px; color: #6f6656; }
-  footer button { background: none; border: 0; color: #8d836f; text-decoration: underline; cursor: pointer; font-size: 12px; }
-  .toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #241d10; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; transition: .25s; pointer-events: none; z-index: 20; }
-  .toast.show { opacity: 1; }
+  .empty { padding: 64px 0; color: var(--muted); }
+  .empty p { font: 800 22px/1.4 var(--serif); color: var(--ink); margin: 0 0 8px; }
+
+  footer.foot { max-width: 1180px; margin: 0 auto; padding: 0 32px 40px; font-size: 12px; color: var(--muted); display: flex; gap: 14px; }
+  footer.foot button { border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 12px; }
+
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 12px); background: var(--ink); color: var(--paper); padding: 12px 18px; border-radius: 2px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), transform .25s var(--ease); z-index: 10; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 860px) {
+    .page { grid-template-columns: 1fr; gap: 40px; padding: 40px 20px 72px; }
+    .intro { position: static; }
+    .intro h1 { font-size: 36px; }
+    .actions { flex-direction: row; }
+    .actions .btn { flex: 1; }
+    .entry { grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px; }
+    .entry .no { font-size: 22px; }
+    .drawn { padding: 64px 22px 24px; }
+    .drawn .label { left: 22px; top: 24px; width: auto; }
+    .composer { padding: 24px 20px; }
+    .two { grid-template-columns: 1fr; gap: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="seal">📜</div>
-    <h1>수내 점심 레거시</h1>
-    <p>먼저 다녀간 사람이 남긴 점심 비법을 전수받고,<br>나만 아는 한 곳을 다음 사람에게 남겨 주세요.</p>
-  </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="i-draw" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="1"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-take" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
 
-  <div class="actions">
-    <button class="btn gold" id="drawBtn">✉️ 레거시 하나 뽑기</button>
-    <button class="btn" id="writeBtn">✍️ 레거시 남기기</button>
-  </div>
-  <input class="search" id="search" placeholder="식당이나 메뉴로 찾기" />
+<div class="page">
+  <aside class="intro">
+    <h1>수내역<br>점심 레거시</h1>
+    <p class="lede">먼저 다녀간 사람이 남긴 점심 비법을 전수받고, 나만 아는 한 곳을 다음 사람에게 남겨 주세요.</p>
 
-  <div class="grid" id="grid"></div>
+    <section class="rules">
+      <h2>전수 규칙</h2>
+      <ol>
+        <li>직접 먹어 본 곳만 남긴다.</li>
+        <li>꼭 시킬 메뉴 하나는 밝힌다.</li>
+        <li>덕을 봤다면 전수받음을 누른다.</li>
+      </ol>
+    </section>
 
-  <footer><span id="status"></span> <button id="setBtn">연결 설정</button></footer>
+    <div class="actions">
+      <button class="btn solid" id="writeBtn"><svg class="i"><use href="#i-pen"/></svg>레거시 남기기</button>
+      <button class="btn" id="drawBtn"><svg class="i"><use href="#i-draw"/></svg><span>하나 뽑기</span></button>
+    </div>
+    <div class="count" id="count"></div>
+  </aside>
+
+  <main class="ledger">
+    <section class="drawn" id="drawn" hidden aria-live="polite">
+      <div class="label">오늘의<br>레거시</div>
+      <button class="close" id="drawClose" aria-label="닫기"><svg class="i"><use href="#i-x"/></svg></button>
+      <svg class="seal-mark" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M50 6c6 0 8 5 13 6s10-2 14 2 1 9 4 13 8 5 8 11-5 8-6 13 2 10-2 14-9 1-13 4-5 8-11 8-8-5-13-6-10 2-14-2-1-9-4-13-8-5-8-11 5-8 6-13-2-10 2-14 9-1 13-4 5-8 11-8z" fill="#a8231b"/>
+        <circle cx="50" cy="50" r="27" fill="none" stroke="#e9b7b2" stroke-width="1.5"/>
+        <text x="50" y="58" text-anchor="middle" font-family="Nanum Myeongjo, serif" font-weight="800" font-size="24" fill="#f6ded9">傳</text>
+      </svg>
+      <div class="content" id="drawnContent"></div>
+    </section>
+
+    <section class="composer" id="composer" hidden>
+      <h2 id="wTitle">레거시 남기기</h2>
+      <div class="field"><label for="wPlace">식당 이름</label><input id="wPlace" maxlength="30" placeholder="수내 칼국수" /></div>
+      <div class="field"><label for="wMenu">꼭 시킬 메뉴</label><input id="wMenu" maxlength="40" placeholder="바지락 칼국수, 김치는 꼭 리필" /></div>
+      <div class="field"><label for="wTip">다음 사람에게 남기는 한마디</label><textarea id="wTip" maxlength="120" placeholder="12시 5분 전에 가야 자리 있어요"></textarea></div>
+      <div class="two">
+        <div class="field"><label for="wName">남기는 사람 <span>(선택)</span></label><input id="wName" maxlength="15" placeholder="비우면 익명" /></div>
+        <div class="field"><label for="wTeam">팀 <span>(선택)</span></label><input id="wTeam" maxlength="15" placeholder="경영지원실" /></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn seal" id="saveBtn">남기기</button>
+        <button class="text-btn" id="cancelBtn">취소</button>
+        <span class="spacer"></span>
+        <button class="text-btn danger" id="delBtn">이 레거시 지우기</button>
+      </div>
+    </section>
+
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="search" placeholder="식당이나 메뉴로 찾기" /></label>
+    <div id="list"></div>
+  </main>
 </div>
 
-<!-- 남기기 -->
-<div class="modal-bg" id="writeBg">
-  <div class="sheet">
-    <h2 id="wTitle">✍️ 레거시 남기기</h2>
-    <label>식당 이름</label>
-    <input id="wPlace" maxlength="30" placeholder="예: 수내 칼국수" />
-    <label>꼭 시킬 메뉴</label>
-    <input id="wMenu" maxlength="40" placeholder="예: 바지락 칼국수 + 김치 리필" />
-    <label>다음 사람에게 남기는 한마디</label>
-    <textarea id="wTip" maxlength="120" placeholder="12시 5분 전에 가야 자리 있어요. 사장님께 면 많이 달라고 하세요."></textarea>
-    <div class="two">
-      <div><label>남기는 사람 (선택)</label><input id="wName" maxlength="15" placeholder="비우면 익명" /></div>
-      <div><label>팀 (선택)</label><input id="wTeam" maxlength="15" placeholder="예: 경영지원실" /></div>
-    </div>
-    <div class="row">
-      <button class="btn danger" id="delBtn">지우기</button>
-      <span style="flex:1"></span>
-      <button class="btn" data-close="writeBg">취소</button>
-      <button class="btn gold" id="saveBtn">남기기</button>
-    </div>
-  </div>
-</div>
-
-<!-- 뽑기 -->
-<div class="modal-bg" id="drawBg"><div id="drawBox"></div></div>
-
-<div class="toast" id="toast"></div>
+<footer class="foot"><span id="status"></span><button id="setBtn">연결 설정</button></footer>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-/* 구글 시트를 연결했다면 Apps Script 웹 앱 주소를 여기에 넣어 주세요. 비워 두면 이 브라우저에만 저장돼요. */
+/* 구글 시트 Apps Script 웹 앱 주소. 비워 두면 이 브라우저에만 저장돼요. */
 const API_URL = 'https://script.google.com/macros/s/AKfycbySzDj1qyZsautAsqxrLDTPtRKrjt-ddCyd-dI6TY9UZ_w73CvqPINMypYLUTb4ujX_aQ/exec';
 
 const KEY = { data: 'legacy-data', liked: 'legacy-liked', me: 'legacy-me', api: 'legacy-api', mine: 'legacy-mine' };
@@ -136,23 +219,27 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const $ = id => document.getElementById(id);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 let list = [];
 let liked = new Set(read(KEY.liked, []));
-let mine = read(KEY.mine, {});   // 내가 남긴 레거시 id: 수정 열쇠
+let mine = read(KEY.mine, {});   // 내가 남긴 레거시: 지울 때 쓰는 열쇠
 let editingId = null;
+let drawnId = null;
+let loaded = false;
 
 async function load() {
   if (api()) {
     try {
       list = await (await fetch(api() + '?t=' + Date.now())).json();
-      $('status').textContent = '● 모두와 공유 중';
-    } catch (e) { $('status').textContent = '연결 실패'; }
+      $('status').textContent = '모두와 함께 쓰는 장부예요.';
+    } catch (e) { $('status').textContent = '장부를 불러오지 못했어요. 잠시 뒤 새로 고침해 주세요.'; }
   } else {
     list = read(KEY.data, []);
-    $('status').textContent = '체험 모드, 이 브라우저에만 저장돼요.';
+    $('status').textContent = '체험 모드예요. 이 브라우저에만 저장돼요.';
   }
   list.forEach(x => x.likes = +x.likes || 0);
+  loaded = true;
   render();
 }
 
@@ -161,31 +248,54 @@ async function post(body) {
   try {
     const r = await (await fetch(api(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
     if (!r.ok) throw new Error(r.error);
-  } catch (e) { toast('저장하지 못했어요. 잠시 뒤 다시 해 주세요'); load(); }
+  } catch (e) { toast('저장하지 못했어요. 잠시 뒤 다시 해 주세요.'); load(); }
 }
 
-function cardHtml(x) {
-  const n = list.indexOf(x) + 1;
-  const r = ((n * 37) % 5 - 2) * 0.6; // 카드마다 살짝 다르게 기울이기
-  const d = String(x.date || '').slice(5).replace('-', '.');
-  const mapUrl = 'https://map.naver.com/p/search/' + encodeURIComponent('수내 ' + x.place);
-  return `<div class="card" style="--r:${r}deg">
-    <div class="no">LEGACY #${String(n).padStart(3, '0')}</div>
-    <h3>${esc(x.place)} <a href="${mapUrl}" target="_blank" rel="noopener">📍 지도</a></h3>
-    ${x.menu ? `<div class="order"><b>꼭 시킬 것</b> ${esc(x.menu)}</div>` : ''}
-    <div class="tip">“${esc(x.tip)}”</div>
-    <div class="foot">
-      <div class="sign">from <b>${esc(x.author || '익명의 전수자')}</b>${x.team ? `, ${esc(x.team)}` : ''}${d ? `, ${d}` : ''}<button class="edit" data-edit="${esc(x.id)}">수정</button></div>
-      <button class="like ${liked.has(x.id) ? 'on' : ''}" data-like="${esc(x.id)}">🙏 전수받음 ${x.likes}</button>
-    </div>
-  </div>`;
+const numOf = x => String(list.indexOf(x) + 1).padStart(3, '0');
+const dateOf = x => { const m = String(x.date || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? `${+m[1]}월 ${+m[2]}일` : ''; };
+const mapUrl = x => 'https://map.naver.com/p/search/' + encodeURIComponent('수내역 ' + x.place);
+
+function bodyHtml(x, tag) {
+  return `<${tag}>${esc(x.place)} <a class="map" href="${mapUrl(x)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-pin"/></svg>지도</a></${tag}>
+    ${x.menu ? `<p class="order"><b>꼭 시킬 것</b>${esc(x.menu)}</p>` : ''}
+    <p class="tip">${esc(x.tip)}</p>
+    <div class="meta">
+      <span class="by"><b>${esc(x.author || '익명의 전수자')}</b>${x.team ? `, ${esc(x.team)}` : ''}${dateOf(x) ? `, ${dateOf(x)}` : ''}</span>
+      <button class="text-btn" data-edit="${esc(x.id)}">수정</button>
+      <span class="grow"></span>
+      <button class="take ${liked.has(x.id) ? 'on' : ''}" data-like="${esc(x.id)}" aria-pressed="${liked.has(x.id)}"><svg class="i"><use href="#i-take"/></svg>전수받음 ${x.likes}</button>
+    </div>`;
 }
 
 function render() {
+  $('count').innerHTML = list.length ? `<b>${list.length}</b>건의 레거시가 전수됐어요` : '';
+  $('drawBtn').disabled = !list.length;
+  if (!loaded) { $('list').innerHTML = '<div class="empty">장부를 펼치는 중이에요.</div>'; return; }
   const q = $('search').value.trim().toLowerCase();
-  const shown = list.filter(x => !q || `${x.place} ${x.menu} ${x.tip}`.toLowerCase().includes(q)).slice().reverse();
-  $('grid').innerHTML = shown.length ? shown.map(cardHtml).join('')
-    : `<div class="empty">${list.length ? '찾는 레거시가 없어요.' : '아직 남겨진 레거시가 없어요.<br>첫 번째 전수자가 되어 주세요 ✍️'}</div>`;
+  const shown = list.filter(x => !q || `${x.place} ${x.menu} ${x.tip} ${x.author} ${x.team}`.toLowerCase().includes(q)).slice().reverse();
+  $('list').innerHTML = shown.length
+    ? shown.map(x => `<article class="entry" id="e-${esc(x.id)}"><div class="no">${numOf(x)}</div><div>${bodyHtml(x, 'h3')}</div></article>`).join('')
+    : list.length
+      ? `<div class="empty"><p>'${esc(q)}'(으)로 남겨진 레거시가 없어요.</p>다른 이름으로 찾아보거나, 직접 남겨 주세요.</div>`
+      : `<div class="empty"><p>아직 전수된 레거시가 없어요.</p>첫 번째 레거시를 남기면 001번이 돼요.</div>`;
+  if (drawnId) {
+    const x = list.find(v => v.id === drawnId);
+    if (x) $('drawnContent').innerHTML = bodyHtml(x, 'h3');
+  }
+}
+
+function draw() {
+  if (!list.length) return;
+  const pool = list.length > 1 ? list.filter(x => x.id !== drawnId) : list;
+  const x = pool[Math.floor(Math.random() * pool.length)];
+  drawnId = x.id;
+  const box = $('drawn');
+  box.hidden = false;
+  box.classList.remove('open');
+  $('drawnContent').innerHTML = bodyHtml(x, 'h3');
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('open')));
+  $('drawBtn').querySelector('span').textContent = '다시 뽑기';
 }
 
 function like(id) {
@@ -195,73 +305,70 @@ function like(id) {
   write(KEY.liked, [...liked]);
   x.likes = Math.max(0, x.likes + (on ? 1 : -1)); render();
   post({ action: on ? 'like' : 'unlike', id });
-  toast(on ? '전수 완료! 맛있게 드세요 🍚' : '전수받음을 취소했어요');
+  toast(on ? '전수받았어요. 맛있게 드세요.' : '전수받음을 취소했어요.');
 }
-
-function draw() {
-  if (!list.length) { toast('아직 뽑을 레거시가 없어요'); return; }
-  $('drawBox').innerHTML = `<div class="envelope"><div class="big">✉️</div><p>누군가의 레거시를 여는 중...</p></div>`;
-  $('drawBg').classList.add('show');
-  setTimeout(() => {
-    const x = list[Math.floor(Math.random() * list.length)];
-    $('drawBox').innerHTML = `<div class="reveal">${cardHtml(x)}<div class="again"><button class="btn" id="againBtn">한 번 더</button></div></div>`;
-    $('againBtn').onclick = draw;
-  }, 1100);
-}
-
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 function openWrite(id) {
   editingId = id || null;
   const x = id ? list.find(v => v.id === id) : null;
   const me = read(KEY.me, null);
-  $('wTitle').textContent = x ? '✏️ 레거시 수정' : '✍️ 레거시 남기기';
+  $('wTitle').textContent = x ? `${numOf(x)}번 레거시 수정` : '레거시 남기기';
   $('saveBtn').textContent = x ? '수정하기' : '남기기';
-  $('delBtn').style.display = x && mine[x.id] ? '' : 'none'; // 지우기는 내가 남긴 것만
+  $('delBtn').hidden = !(x && mine[x.id]); // 지우기는 내가 남긴 것만
   $('wPlace').value = x?.place || '';
   $('wMenu').value = x?.menu || '';
   $('wTip').value = x?.tip || '';
-  $('wName').value = x?.author || me?.name || '';
-  $('wTeam').value = x?.team || me?.team || '';
-  $('drawBg').classList.remove('show');
-  $('writeBg').classList.add('show'); setTimeout(() => $('wPlace').focus(), 50);
+  $('wName').value = x ? (x.author || '') : (me?.name || '');
+  $('wTeam').value = x ? (x.team || '') : (me?.team || '');
+  $('composer').hidden = false;
+  $('composer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => $('wPlace').focus({ preventScroll: true }), 250);
 }
+function closeWrite() { $('composer').hidden = true; editingId = null; }
 
 function save() {
   const v = id => $(id).value.trim();
-  if (!v('wPlace') || !v('wTip')) { toast('식당 이름과 한마디는 꼭 남겨 주세요'); return; }
+  if (!v('wPlace')) { toast('식당 이름을 적어 주세요.'); $('wPlace').focus(); return; }
+  if (!v('wTip')) { toast('다음 사람에게 남길 한마디를 적어 주세요.'); $('wTip').focus(); return; }
   const fields = { place: v('wPlace'), menu: v('wMenu'), tip: v('wTip'), author: v('wName'), team: v('wTeam') };
-  write(KEY.me, { name: fields.author, team: fields.team });
+  if (fields.author || fields.team) write(KEY.me, { name: fields.author, team: fields.team });
+  let id;
   if (editingId) {
     const x = list.find(v => v.id === editingId);
-    Object.assign(x, fields); render();
-    post({ action: 'update', id: x.id, item: fields });
-    toast('수정했어요');
+    Object.assign(x, fields); id = x.id;
+    post({ action: 'update', id, item: fields });
+    toast('수정했어요.');
   } else {
     const x = { id: newId(), ...fields, date: new Date().toLocaleDateString('sv-SE'), likes: 0 };
-    mine[x.id] = newId() + newId(); write(KEY.mine, mine);
-    list.push(x); render();
-    post({ action: 'add', item: x, key: mine[x.id] });
-    toast('레거시를 남겼어요. 다음 사람이 고마워할 거예요 📜');
+    id = x.id;
+    mine[id] = newId() + newId(); write(KEY.mine, mine);
+    list.push(x);
+    post({ action: 'add', item: x, key: mine[id] });
+    toast(`${numOf(x)}번 레거시로 남겼어요.`);
   }
-  $('writeBg').classList.remove('show');
+  closeWrite(); render();
+  const el = $('e-' + id);
+  if (el) { el.classList.add('flash'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 
 function remove() {
   const x = list.find(v => v.id === editingId);
-  if (!x || !confirm(`'${x.place}' 레거시를 지울까요?`)) return;
-  list = list.filter(v => v.id !== x.id); render();
+  if (!x || !confirm(`'${x.place}' 레거시를 지울까요? 되돌릴 수 없어요.`)) return;
+  list = list.filter(v => v.id !== x.id);
   post({ action: 'delete', id: x.id, key: mine[x.id] });
   delete mine[x.id]; write(KEY.mine, mine);
-  $('writeBg').classList.remove('show');
-  toast('지웠어요');
+  if (drawnId === x.id) { drawnId = null; $('drawn').hidden = true; }
+  closeWrite(); render();
+  toast('지웠어요.');
 }
 
-function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400); }
 
 $('drawBtn').onclick = draw;
+$('drawClose').onclick = () => { $('drawn').hidden = true; drawnId = null; $('drawBtn').querySelector('span').textContent = '하나 뽑기'; };
 $('writeBtn').onclick = () => openWrite(null);
 $('saveBtn').onclick = save;
+$('cancelBtn').onclick = closeWrite;
 $('delBtn').onclick = remove;
 $('search').oninput = render;
 $('setBtn').onclick = () => {
@@ -273,13 +380,12 @@ $('setBtn').onclick = () => {
 document.addEventListener('click', e => {
   const l = e.target.closest('[data-like]'); if (l) like(l.dataset.like);
   const ed = e.target.closest('[data-edit]'); if (ed) openWrite(ed.dataset.edit);
-  const c = e.target.closest('[data-close]'); if (c) $(c.dataset.close).classList.remove('show');
-  if (e.target.classList.contains('modal-bg')) e.target.classList.remove('show');
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('show')); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('composer').hidden) closeWrite(); });
 
+render();
 load();
-setInterval(() => { if (api() && !document.hidden) load(); }, 60000);
+setInterval(() => { if (api() && !document.hidden && $('composer').hidden) load(); }, 60000);
 </script>
 </body>
 </html>
