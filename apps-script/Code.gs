@@ -5,12 +5,26 @@
  * 3. 배포 > 새 배포 > 웹 앱 (실행 사용자: 나, 액세스 권한: 모든 사용자)
  * 4. 나온 주소를 index.html 의 API_URL 에 넣기
  *
- * 수정과 지우기는 글쓴이만 할 수 있어요.
+ * 수정과 지우기는 글쓴이만 할 수 있어요. 댓글도 단 사람만 지울 수 있어요.
  * key 칸은 글쓴이 확인용 열쇠예요. 화면에는 내보내지 않아요.
  */
 const COLS = ['id', 'place', 'menu', 'tip', 'author', 'team', 'date', 'likes', 'key', 'con'];
 const EDITABLE = ['place', 'menu', 'tip', 'con', 'author', 'team'];
+const CCOLS = ['id', 'legacyId', 'text', 'author', 'date', 'key'];
 const sheet = () => SpreadsheetApp.getActive().getSheetByName('legacy');
+
+// 댓글 탭: 없으면 처음 쓸 때 만들어요
+function csheet() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('comments');
+  if (!sh) {
+    sh = ss.insertSheet('comments');
+    sh.getRange('A:F').setNumberFormat('@');
+    sh.getRange(1, 1, 1, CCOLS.length).setValues([CCOLS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
@@ -22,9 +36,15 @@ function setup() {
 
 function doGet() {
   const [head, ...rows] = sheet().getDataRange().getDisplayValues();
+  const [, ...crows] = csheet().getDataRange().getDisplayValues();
+  const byLegacy = {};
+  crows.filter(r => r[0]).forEach(r => {
+    (byLegacy[r[1]] = byLegacy[r[1]] || []).push({ id: r[0], text: r[2], author: r[3], date: r[4] });
+  });
   const out = rows.filter(r => r[0]).map(r => {
     const o = {};
     head.forEach((k, i) => { if (k !== 'key') o[k] = r[i]; });
+    o.comments = byLegacy[o.id] || [];
     return o;
   });
   return json(out);
@@ -72,6 +92,17 @@ function doPost(e) {
       EDITABLE.forEach(k => {
         if (k in body.item) sh.getRange(r, COLS.indexOf(k) + 1).setValue(clip(body.item[k]));
       });
+
+    } else if (body.action === 'comment') {
+      const c = Object.assign({}, body.item, { key: body.key });
+      csheet().appendRow(CCOLS.map(k => clip(c[k])));
+
+    } else if (body.action === 'uncomment') {
+      const cs = csheet();
+      const r = findRow(cs, body.id);
+      if (r < 0 || cs.getRange(r, CCOLS.indexOf('key') + 1).getDisplayValue() !== String(body.key || '-'))
+        return json({ ok: false, error: 'not allowed' });
+      cs.deleteRow(r);
 
     } else if (body.action === 'delete') {
       const r = findRow(sh, body.id);
