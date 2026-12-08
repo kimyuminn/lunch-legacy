@@ -304,7 +304,7 @@ function inner(x) {
     <p class="tip">${esc(x.tip)}</p>
     <div class="foot">
       <span><b>${esc(x.author || '익명의 전수자')}</b>${x.team ? `, ${esc(x.team)}` : ''}${dateOf(x) ? `, <span class="nowrap">${dateOf(x)}</span>` : ''}</span>
-      <button class="linkish" data-edit="${esc(x.id)}">수정</button>
+      ${mine[x.id] ? `<button class="linkish" data-edit="${esc(x.id)}">수정</button>` : ''}
       <span class="grow"></span>
       <button class="take ${liked.has(x.id) ? 'on' : ''}" data-like="${esc(x.id)}" aria-pressed="${liked.has(x.id)}"><svg class="i"><use href="#i-take"/></svg>전수받음 ${x.likes}</button>
     </div>`;
@@ -357,10 +357,11 @@ function like(id) {
 function openWrite(id) {
   editingId = id || null;
   const x = id ? list.find(v => v.id === id) : null;
+  if (x && !mine[x.id]) return; // 수정은 남긴 사람만
   const me = read(KEY.me, null);
   $('wTitle').textContent = x ? `No.${numOf(x)} 레거시 수정` : '레거시 남기기';
   $('saveBtn').textContent = x ? '수정하기' : '남기기';
-  $('delBtn').hidden = !(x && mine[x.id]); // 지우기는 내가 남긴 것만
+  $('delBtn').hidden = !x;
   $('wPlace').value = x?.place || '';
   $('wMenu').value = x?.menu || '';
   $('wTip').value = x?.tip || '';
@@ -380,7 +381,7 @@ function save() {
   if (editingId) {
     const x = list.find(v => v.id === editingId);
     Object.assign(x, fields);
-    post({ action: 'update', id: x.id, item: fields });
+    post({ action: 'update', id: x.id, item: fields, key: mine[x.id] });
     toast('수정했어요.');
   } else {
     const x = { id: newId(), ...fields, date: new Date().toLocaleDateString('sv-SE'), likes: 0 };

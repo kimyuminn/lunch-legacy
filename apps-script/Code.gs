@@ -5,7 +5,7 @@
  * 3. 배포 > 새 배포 > 웹 앱 (실행 사용자: 나, 액세스 권한: 모든 사용자)
  * 4. 나온 주소를 index.html 의 API_URL 에 넣기
  *
- * 수정은 누구나 할 수 있고, 지우기는 글쓴이만 할 수 있어요.
+ * 수정과 지우기는 글쓴이만 할 수 있어요.
  * key 칸은 글쓴이 확인용 열쇠예요. 화면에는 내보내지 않아요.
  */
 const COLS = ['id', 'place', 'menu', 'tip', 'author', 'team', 'date', 'likes', 'key', 'con'];
@@ -68,7 +68,7 @@ function doPost(e) {
 
     } else if (body.action === 'update') {
       const r = findRow(sh, body.id);
-      if (r < 0) return json({ ok: false, error: 'not found' });
+      if (r < 0 || !keyOk(sh, r, body.key)) return json({ ok: false, error: 'not allowed' });
       EDITABLE.forEach(k => {
         if (k in body.item) sh.getRange(r, COLS.indexOf(k) + 1).setValue(clip(body.item[k]));
       });
