@@ -123,10 +123,11 @@
   .detail .card { --r: 0deg; padding-top: 40px; }
   .detail .card:hover { transform: none; }
   .detail [data-open] { display: none; }
-  .comments { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(150,110,55,.55); }
-  .comments h4 { margin: 0 0 6px; font: 700 15px/1.4 var(--serif); }
-  .c-item { padding: 9px 0; border-bottom: 1px dashed rgba(150,110,55,.45); }
-  .c-item p { margin: 0; font: 400 23px/1.25 var(--hand); color: #2c1d10; }
+  .comments { margin: 20px -10px 0; padding: 16px 18px 16px; border-radius: 3px; background: rgba(105,65,20,.13); box-shadow: inset 0 1px 14px rgba(90,55,15,.22); }
+  .comments h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font: 700 14px/1.4 var(--serif); color: var(--ink-soft); }
+  .comments h4 svg.i { width: 15px; height: 15px; }
+  .c-item { margin: 10px 0; padding: 2px 0 2px 12px; border-left: 2px solid rgba(143,31,23,.45); }
+  .c-item p { margin: 0; font: 400 21px/1.25 var(--hand); color: #5a3a1c; }
   .c-meta { margin-top: 2px; font-size: 12px; color: var(--ink-faint); }
   .c-meta .linkish { font-size: 12px; margin-left: 6px; }
   .c-empty { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-soft); }
@@ -378,7 +379,7 @@ function renderDetail() {
   const cs = x.comments || [];
   $('detailCard').innerHTML = `<svg class="wax" aria-hidden="true"><use href="#wax"/></svg>${inner(x)}
     <section class="comments">
-      <h4>댓글 ${cs.length}</h4>
+      <h4><svg class="i"><use href="#i-chat"/></svg>댓글 ${cs.length}</h4>
       ${cs.length ? cs.map(c => `<div class="c-item"><p>${esc(c.text)}</p><div class="c-meta">${esc(c.author || '익명의 전수자')}${dateOf(c) ? `, ${dateOf(c)}` : ''}${cmine[c.id] ? `<button class="linkish" data-uncmt="${esc(c.id)}">지우기</button>` : ''}</div></div>`).join('')
         : '<p class="c-empty">아직 댓글이 없어요. 이 집 꿀팁을 덧붙여 주세요.</p>'}
       <div class="c-form">
