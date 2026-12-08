@@ -8,14 +8,14 @@
  * 수정은 누구나 할 수 있고, 지우기는 글쓴이만 할 수 있어요.
  * key 칸은 글쓴이 확인용 열쇠예요. 화면에는 내보내지 않아요.
  */
-const COLS = ['id', 'place', 'menu', 'tip', 'author', 'team', 'date', 'likes', 'key'];
-const EDITABLE = ['place', 'menu', 'tip', 'author', 'team'];
+const COLS = ['id', 'place', 'menu', 'tip', 'author', 'team', 'date', 'likes', 'key', 'con'];
+const EDITABLE = ['place', 'menu', 'tip', 'con', 'author', 'team'];
 const sheet = () => SpreadsheetApp.getActive().getSheetByName('legacy');
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
   const sh = ss.getSheetByName('legacy') || ss.insertSheet('legacy');
-  sh.getRange('A:I').setNumberFormat('@');
+  sh.getRange('A:J').setNumberFormat('@');
   sh.getRange(1, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
   sh.setFrozenRows(1);
 }
@@ -47,6 +47,11 @@ function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
     const sh = sheet();
+    // 새 칸(아쉬운 점 등)이 생기면 머리줄에 자동으로 붙여요
+    if (sh.getLastColumn() < COLS.length) {
+      sh.getRange(1, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
+      sh.getRange(1, 1, sh.getMaxRows(), COLS.length).setNumberFormat('@');
+    }
     const clip = v => String(v ?? '').slice(0, 200);
 
     if (body.action === 'add') {

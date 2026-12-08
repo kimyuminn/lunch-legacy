@@ -59,7 +59,7 @@
   .orn::before, .orn::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
   .orn::after { background: linear-gradient(270deg, transparent, currentColor); }
   .orn svg { width: 14px; height: 14px; fill: currentColor; }
-  header .lede { margin: 0 auto; font: 400 16.5px/1.9 var(--serif); color: var(--fog); }
+  header .lede { margin: 0 auto; font: 400 14.5px/1.85 var(--serif); color: #cfc7b6; }
   .rules { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--fog-dim); }
   .rules li { display: flex; gap: 6px; }
   .rules b { font: 700 13.5px/1.7 var(--serif); color: var(--gold-hi); }
@@ -109,6 +109,8 @@
   .order { margin: 0; font-size: 14px; color: var(--ink-soft); }
   .order b { color: var(--wax); font: 700 14px var(--serif); margin-right: 5px; }
   .tip { margin: 10px 0 12px; font: 400 26px/1.25 var(--hand); color: #2c1d10; }
+  .con { margin: -4px 0 12px; font-size: 13px; color: var(--ink-soft); }
+  .con b { font: 700 13px var(--serif); color: var(--ink-faint); margin-right: 5px; }
   .foot { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px dashed rgba(150,110,55,.5); font-size: 12.5px; color: var(--ink-soft); }
   .foot b { color: var(--ink); font-weight: 700; }
   .foot .grow { flex: 1; }
@@ -133,7 +135,7 @@
   .field label span { color: var(--ink-faint); }
   .field input, .field textarea { width: 100%; padding: 7px 0; border: 0; border-bottom: 1.5px solid #c2ab7d; background: transparent; outline: none; transition: border-color .2s var(--ease); }
   .field input:focus, .field textarea:focus { border-bottom-color: var(--ink); }
-  .field input::placeholder, .field textarea::placeholder { color: #a08b68; }
+  .field input::placeholder, .field textarea::placeholder { color: rgba(110,80,45,.38); }
   .field textarea { min-height: 80px; resize: vertical; font: 400 24px/1.3 var(--hand); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .sheet .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
@@ -165,7 +167,7 @@
   @media (max-width: 640px) {
     .wrap { padding: 52px 18px 56px; }
     header h1 { font-size: 25px; letter-spacing: .07em; }
-    header .lede { font-size: 15.5px; }
+    header .lede { font-size: 14px; }
     .actions .btn { flex: 1; justify-content: center; }
     .two { grid-template-columns: 1fr; gap: 0; }
   }
@@ -224,6 +226,7 @@
     <div class="field"><label for="wPlace">식당 이름</label><input id="wPlace" maxlength="30" placeholder="수내 칼국수" /></div>
     <div class="field"><label for="wMenu">꼭 시킬 메뉴</label><input id="wMenu" maxlength="40" placeholder="바지락 칼국수, 김치는 꼭 리필" /></div>
     <div class="field"><label for="wTip">다음 사람에게 남기는 꿀팁</label><textarea id="wTip" maxlength="120" placeholder="12시 5분 전에 가야 자리 있어요"></textarea></div>
+    <div class="field"><label for="wCon">아쉬운 점 <span>(선택)</span></label><input id="wCon" maxlength="60" placeholder="양이 조금 적어요" /></div>
     <div class="two">
       <div class="field"><label for="wName">남기는 사람 <span>(선택)</span></label><input id="wName" maxlength="15" placeholder="비우면 익명" /></div>
       <div class="field"><label for="wTeam">팀 <span>(선택)</span></label><input id="wTeam" maxlength="15" placeholder="경영지원실" /></div>
@@ -302,6 +305,7 @@ function inner(x) {
     <h3>${esc(x.place)} <a class="map" href="${mapUrl(x)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-pin"/></svg>지도</a></h3>
     ${x.menu ? `<p class="order"><b>꼭 시킬 것</b>${esc(x.menu)}</p>` : ''}
     <p class="tip">${esc(x.tip)}</p>
+    ${x.con ? `<p class="con"><b>아쉬운 점</b>${esc(x.con)}</p>` : ''}
     <div class="foot">
       <span><b>${esc(x.author || '익명의 전수자')}</b>${x.team ? `, ${esc(x.team)}` : ''}${dateOf(x) ? `, <span class="nowrap">${dateOf(x)}</span>` : ''}</span>
       <button class="linkish" data-edit="${esc(x.id)}">수정</button>
@@ -321,7 +325,7 @@ function render() {
   $('drawBtn').disabled = !list.length;
   if (!loaded) { $('grid').innerHTML = '<div class="empty">레거시를 펼치는 중이에요.</div>'; return; }
   const q = $('search').value.trim().toLowerCase();
-  const shown = list.filter(x => !q || `${x.place} ${x.menu} ${x.tip} ${x.author} ${x.team}`.toLowerCase().includes(q)).slice().reverse();
+  const shown = list.filter(x => !q || `${x.place} ${x.menu} ${x.tip} ${x.con || ''} ${x.author} ${x.team}`.toLowerCase().includes(q)).slice().reverse();
   $('grid').innerHTML = shown.length ? shown.map(cardHtml).join('')
     : list.length
       ? `<div class="empty"><p>'${esc(q)}'(으)로 남겨진 레거시가 없어요.</p>다른 이름으로 찾아보거나 직접 남겨 주세요.</div>`
@@ -364,6 +368,7 @@ function openWrite(id) {
   $('wPlace').value = x?.place || '';
   $('wMenu').value = x?.menu || '';
   $('wTip').value = x?.tip || '';
+  $('wCon').value = x?.con || '';
   $('wName').value = x ? (x.author || '') : (me?.name || '');
   $('wTeam').value = x ? (x.team || '') : (me?.team || '');
   $('drawBg').classList.remove('show');
@@ -375,7 +380,7 @@ function save() {
   const v = id => $(id).value.trim();
   if (!v('wPlace')) { toast('식당 이름을 적어 주세요.'); $('wPlace').focus(); return; }
   if (!v('wTip')) { toast('다음 사람에게 남길 꿀팁을 적어 주세요.'); $('wTip').focus(); return; }
-  const fields = { place: v('wPlace'), menu: v('wMenu'), tip: v('wTip'), author: v('wName'), team: v('wTeam') };
+  const fields = { place: v('wPlace'), menu: v('wMenu'), tip: v('wTip'), con: v('wCon'), author: v('wName'), team: v('wTeam') };
   if (fields.author || fields.team) write(KEY.me, { name: fields.author, team: fields.team });
   if (editingId) {
     const x = list.find(v => v.id === editingId);
