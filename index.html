@@ -100,7 +100,7 @@
     filter: url(#rough) drop-shadow(0 14px 22px rgba(0,0,0,.65));
   }
   .card:hover { transform: rotate(0deg) translateY(-3px); }
-  .card .wax { position: absolute; top: -15px; left: 50%; width: 36px; height: 36px; margin-left: -18px; filter: drop-shadow(0 2px 2px rgba(60,20,10,.35)); }
+  .card svg.wax { position: absolute; top: -15px; left: 50%; width: 36px; height: 36px; margin-left: -18px; filter: drop-shadow(0 2px 2px rgba(60,20,10,.35)); }
   .card .no { position: absolute; top: 14px; right: 18px; font: 600 11px/1 var(--display); letter-spacing: .08em; color: var(--ink-faint); }
   .card h3 { margin: 0 0 6px; font: 700 21px/1.35 var(--serif); letter-spacing: -0.01em; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .map { display: inline-flex; align-items: center; gap: 3px; font: 400 12.5px/1 var(--sans); color: var(--ink-soft); text-decoration: none; white-space: nowrap; }
@@ -109,9 +109,34 @@
   .order { margin: 0; font-size: 14px; color: var(--ink-soft); }
   .order b { color: var(--wax); font: 700 14px var(--serif); margin-right: 5px; }
   .tip { margin: 10px 0 12px; font: 400 26px/1.25 var(--hand); color: #2c1d10; }
-  .foot { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px dashed rgba(150,110,55,.5); font-size: 12.5px; color: var(--ink-soft); }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 10px; border-top: 1px dashed rgba(150,110,55,.5); font-size: 12.5px; color: var(--ink-soft); }
   .foot b { color: var(--ink); font-weight: 700; }
   .foot .grow { flex: 1; }
+  .foot .who { flex-basis: 100%; }
+  .grid .card { cursor: pointer; }
+  .cmt { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 8px; border: 0; border-radius: 3px; background: transparent; color: var(--ink-soft); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .cmt:hover { background: rgba(160,120,60,.12); color: var(--ink); }
+  .cmt svg.i { width: 15px; height: 15px; }
+
+  /* 펼쳐 보기와 댓글 */
+  .detail { width: min(480px, 100%); margin: auto; }
+  .detail .card { --r: 0deg; padding-top: 40px; }
+  .detail .card:hover { transform: none; }
+  .detail [data-open] { display: none; }
+  .comments { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(150,110,55,.55); }
+  .comments h4 { margin: 0 0 6px; font: 700 15px/1.4 var(--serif); }
+  .c-item { padding: 9px 0; border-bottom: 1px dashed rgba(150,110,55,.45); }
+  .c-item p { margin: 0; font: 400 23px/1.25 var(--hand); color: #2c1d10; }
+  .c-meta { margin-top: 2px; font-size: 12px; color: var(--ink-faint); }
+  .c-meta .linkish { font-size: 12px; margin-left: 6px; }
+  .c-empty { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+  .c-form { display: flex; gap: 10px; align-items: flex-end; margin-top: 14px; }
+  .c-form input { min-width: 0; padding: 7px 0; border: 0; border-bottom: 1.5px solid #c2ab7d; background: transparent; outline: none; }
+  .c-form input:focus { border-bottom-color: var(--ink); }
+  .c-form input::placeholder { color: rgba(110,80,45,.38); }
+  .c-form #cText { flex: 1; }
+  .c-form #cName { width: 92px; }
+  .c-form .btn { height: 38px; padding: 0 16px; flex: none; }
   .nowrap { white-space: nowrap; }
   .linkish { border: 0; background: none; padding: 0; color: var(--ink-soft); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
   .linkish:hover { color: var(--ink); }
@@ -168,6 +193,9 @@
     header .lede { font-size: 14px; }
     .actions .btn { flex: 1; justify-content: center; }
     .two { grid-template-columns: 1fr; gap: 0; }
+    .c-form { flex-wrap: wrap; }
+    .c-form #cText { flex-basis: 100%; }
+    .c-form #cName { flex: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
@@ -180,6 +208,7 @@
   <symbol id="i-letter" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="1"/><path d="M3 7l9 6 9-6"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></symbol>
   <symbol id="i-take" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
   <filter id="rough" x="-4%" y="-4%" width="108%" height="108%">
     <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="5" result="n"/>
@@ -248,13 +277,18 @@
   </div>
 </div>
 
+<!-- 펼쳐 보기 -->
+<div class="modal-bg" id="detailBg">
+  <div class="detail"><article class="card" id="detailCard" role="dialog" aria-label="레거시 펼쳐 보기"></article></div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 /* 구글 시트 Apps Script 웹 앱 주소. 비워 두면 이 브라우저에만 저장돼요. */
 const API_URL = 'https://script.google.com/macros/s/AKfycbySzDj1qyZsautAsqxrLDTPtRKrjt-ddCyd-dI6TY9UZ_w73CvqPINMypYLUTb4ujX_aQ/exec';
 
-const KEY = { data: 'legacy-data', liked: 'legacy-liked', me: 'legacy-me', api: 'legacy-api', mine: 'legacy-mine' };
+const KEY = { data: 'legacy-data', liked: 'legacy-liked', me: 'legacy-me', api: 'legacy-api', mine: 'legacy-mine', cmine: 'legacy-cmine' };
 const api = () => (localStorage.getItem(KEY.api) || API_URL).trim();
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -265,6 +299,8 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 let list = [];
 let liked = new Set(read(KEY.liked, []));
 let mine = read(KEY.mine, {});   // 내가 남긴 레거시: 지울 때 쓰는 열쇠
+let cmine = read(KEY.cmine, {}); // 내가 단 댓글: 지울 때 쓰는 열쇠
+let openId = null;
 let editingId = null;
 let drawnId = null;
 let loaded = false;
@@ -279,7 +315,7 @@ async function load() {
     list = read(KEY.data, []);
     $('status').textContent = '체험 모드예요. 이 브라우저에만 저장돼요.';
   }
-  list.forEach(x => x.likes = +x.likes || 0);
+  list.forEach(x => { x.likes = +x.likes || 0; x.comments = Array.isArray(x.comments) ? x.comments : []; });
   list.sort((a, b) => String(a.id).localeCompare(String(b.id))); // 남긴 순서대로 번호 매기기 (id 앞부분이 시각)
   loaded = true;
   render();
@@ -303,9 +339,10 @@ function inner(x) {
     ${x.menu ? `<p class="order"><b>꼭 시킬 것</b>${esc(x.menu)}</p>` : ''}
     <p class="tip">${esc(x.tip)}</p>
     <div class="foot">
-      <span><b>${esc(x.author || '익명의 전수자')}</b>${x.team ? `, ${esc(x.team)}` : ''}${dateOf(x) ? `, <span class="nowrap">${dateOf(x)}</span>` : ''}</span>
+      <span class="who"><b>${esc(x.author || '익명의 전수자')}</b>${x.team ? `, ${esc(x.team)}` : ''}${dateOf(x) ? `, <span class="nowrap">${dateOf(x)}</span>` : ''}</span>
       ${mine[x.id] ? `<button class="linkish" data-edit="${esc(x.id)}">수정</button>` : ''}
       <span class="grow"></span>
+      <button class="cmt" data-open="${esc(x.id)}"><svg class="i"><use href="#i-chat"/></svg>댓글 ${(x.comments || []).length}</button>
       <button class="take ${liked.has(x.id) ? 'on' : ''}" data-like="${esc(x.id)}" aria-pressed="${liked.has(x.id)}"><svg class="i"><use href="#i-take"/></svg>전수받음 ${x.likes}</button>
     </div>`;
 }
@@ -313,7 +350,7 @@ function inner(x) {
 function cardHtml(x) {
   const n = list.indexOf(x) + 1;
   const r = ((n * 37) % 5 - 2) * 0.6; // 쪽지마다 살짝 다르게 기울이기
-  return `<article class="card" style="--r:${r}deg"><svg class="wax" aria-hidden="true"><use href="#wax"/></svg>${inner(x)}</article>`;
+  return `<article class="card" data-id="${esc(x.id)}" style="--r:${r}deg"><svg class="wax" aria-hidden="true"><use href="#wax"/></svg>${inner(x)}</article>`;
 }
 
 function render() {
@@ -326,10 +363,67 @@ function render() {
     : list.length
       ? `<div class="empty"><p>'${esc(q)}'(으)로 남겨진 레거시가 없어요.</p>다른 이름으로 찾아보거나 직접 남겨 주세요.</div>`
       : `<div class="empty"><p>아직 남겨진 레거시가 없어요.</p>첫 번째 전수자가 되어 주세요.</div>`;
+  if (openId && $('detailBg').classList.contains('show')) renderDetail();
   if (drawnId && $('drawBg').classList.contains('show')) {
     const x = list.find(v => v.id === drawnId);
     if (x) $('letterInner').innerHTML = inner(x);
   }
+}
+
+function renderDetail() {
+  const x = list.find(v => v.id === openId);
+  if (!x) { $('detailBg').classList.remove('show'); return; }
+  const keep = { text: $('cText')?.value || '', name: $('cName')?.value, focus: document.activeElement?.id };
+  const me = read(KEY.me, null);
+  const cs = x.comments || [];
+  $('detailCard').innerHTML = `<svg class="wax" aria-hidden="true"><use href="#wax"/></svg>${inner(x)}
+    <section class="comments">
+      <h4>댓글 ${cs.length}</h4>
+      ${cs.length ? cs.map(c => `<div class="c-item"><p>${esc(c.text)}</p><div class="c-meta">${esc(c.author || '익명의 전수자')}${dateOf(c) ? `, ${dateOf(c)}` : ''}${cmine[c.id] ? `<button class="linkish" data-uncmt="${esc(c.id)}">지우기</button>` : ''}</div></div>`).join('')
+        : '<p class="c-empty">아직 댓글이 없어요. 이 집 꿀팁을 덧붙여 주세요.</p>'}
+      <div class="c-form">
+        <input id="cText" maxlength="80" placeholder="이 집 꿀팁을 덧붙여 주세요" />
+        <input id="cName" maxlength="15" placeholder="이름 (선택)" />
+        <button class="btn wax" id="cSave">남기기</button>
+      </div>
+    </section>`;
+  $('cText').value = keep.text;
+  $('cName').value = keep.name ?? (me?.name || '');
+  if (keep.focus && $(keep.focus)) $(keep.focus).focus();
+}
+
+function openDetail(id) {
+  openId = id;
+  $('drawBg').classList.remove('show');
+  $('detailCard').innerHTML = '';
+  renderDetail();
+  $('detailBg').classList.add('show');
+}
+
+function addComment() {
+  const x = list.find(v => v.id === openId); if (!x) return;
+  const text = $('cText').value.trim(), author = $('cName').value.trim();
+  if (!text) { toast('댓글을 적어 주세요.'); $('cText').focus(); return; }
+  if (author) write(KEY.me, { ...(read(KEY.me, {}) || {}), name: author });
+  const c = { id: newId(), legacyId: x.id, text, author, date: new Date().toLocaleDateString('sv-SE') };
+  cmine[c.id] = newId() + newId(); write(KEY.cmine, cmine);
+  x.comments.push(c);
+  $('cText').value = '';
+  if (!api()) write(KEY.data, list);
+  post({ action: 'comment', item: c, key: cmine[c.id] });
+  render();
+  toast('댓글을 남겼어요.');
+}
+
+function delComment(cid) {
+  const x = list.find(v => v.id === openId); if (!x) return;
+  if (!confirm('이 댓글을 지울까요?')) return;
+  x.comments = x.comments.filter(c => c.id !== cid);
+  if (!api()) write(KEY.data, list);
+  post({ action: 'uncomment', id: cid, key: cmine[cid] });
+  delete cmine[cid]; write(KEY.cmine, cmine);
+  render();
+  toast('지웠어요.');
 }
 
 function draw() {
@@ -368,6 +462,7 @@ function openWrite(id) {
   $('wName').value = x ? (x.author || '') : (me?.name || '');
   $('wTeam').value = x ? (x.team || '') : (me?.team || '');
   $('drawBg').classList.remove('show');
+  $('detailBg').classList.remove('show');
   $('writeBg').classList.add('show');
   setTimeout(() => $('wPlace').focus(), 50);
 }
@@ -422,9 +517,15 @@ $('setBtn').onclick = () => {
 document.addEventListener('click', e => {
   const l = e.target.closest('[data-like]'); if (l) like(l.dataset.like);
   const ed = e.target.closest('[data-edit]'); if (ed) openWrite(ed.dataset.edit);
+  const op = e.target.closest('[data-open]'); if (op) openDetail(op.dataset.open);
+  const uc = e.target.closest('[data-uncmt]'); if (uc) delComment(uc.dataset.uncmt);
+  if (e.target.closest('#cSave')) addComment();
+  const card = e.target.closest('.grid .card');
+  if (card && !e.target.closest('button, a')) openDetail(card.dataset.id);
   const c = e.target.closest('[data-close]'); if (c) $(c.dataset.close).classList.remove('show');
   if (e.target.classList.contains('modal-bg')) e.target.classList.remove('show');
 });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cText' && !e.isComposing) addComment(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('show')); });
 
 render();
