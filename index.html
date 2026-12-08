@@ -45,6 +45,8 @@
   .sign b { color: var(--ink); }
   .like { border: 1px solid #d3c7ac; background: transparent; border-radius: 999px; padding: 4px 10px; font-size: 12.5px; color: var(--ink); cursor: pointer; white-space: nowrap; }
   .like.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .edit { border: 0; background: none; color: var(--sub); font-size: 12px; cursor: pointer; padding: 0 0 0 6px; text-decoration: underline; }
+  .sheet .btn.danger { color: #b42318; border-color: #e8b4ac; }
 
   .empty { text-align: center; color: #9a907c; padding: 40px 0; line-height: 1.8; }
 
@@ -99,7 +101,7 @@
 <!-- 남기기 -->
 <div class="modal-bg" id="writeBg">
   <div class="sheet">
-    <h2>✍️ 레거시 남기기</h2>
+    <h2 id="wTitle">✍️ 레거시 남기기</h2>
     <label>식당 이름</label>
     <input id="wPlace" maxlength="30" placeholder="예: 수내 칼국수" />
     <label>꼭 시킬 메뉴</label>
@@ -111,6 +113,8 @@
       <div><label>팀</label><input id="wTeam" maxlength="15" placeholder="예: 경영지원실" /></div>
     </div>
     <div class="row">
+      <button class="btn danger" id="delBtn">지우기</button>
+      <span style="flex:1"></span>
       <button class="btn" data-close="writeBg">취소</button>
       <button class="btn gold" id="saveBtn">남기기</button>
     </div>
@@ -126,7 +130,7 @@
 /* 구글 시트를 연결했다면 Apps Script 웹 앱 주소를 여기에 넣어 주세요. 비워 두면 이 브라우저에만 저장돼요. */
 const API_URL = '';
 
-const KEY = { data: 'legacy-data', liked: 'legacy-liked', me: 'legacy-me', api: 'legacy-api' };
+const KEY = { data: 'legacy-data', liked: 'legacy-liked', me: 'legacy-me', api: 'legacy-api', mine: 'legacy-mine' };
 const api = () => (localStorage.getItem(KEY.api) || API_URL).trim();
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -135,6 +139,8 @@ const $ = id => document.getElementById(id);
 
 let list = [];
 let liked = new Set(read(KEY.liked, []));
+let mine = read(KEY.mine, {});   // 내가 남긴 레거시 id: 수정 열쇠
+let editingId = null;
 
 async function load() {
   if (api()) {
@@ -153,8 +159,9 @@ async function load() {
 async function post(body) {
   if (!api()) { write(KEY.data, list); return; }
   try {
-    await fetch(api(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-  } catch (e) { toast('저장하지 못했어요. 잠시 뒤 다시 해 주세요'); }
+    const r = await (await fetch(api(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
+    if (!r.ok) throw new Error(r.error);
+  } catch (e) { toast('저장하지 못했어요. 잠시 뒤 다시 해 주세요'); load(); }
 }
 
 function cardHtml(x) {
@@ -168,7 +175,7 @@ function cardHtml(x) {
     ${x.menu ? `<div class="order"><b>꼭 시킬 것</b> ${esc(x.menu)}</div>` : ''}
     <div class="tip">“${esc(x.tip)}”</div>
     <div class="foot">
-      <div class="sign">from <b>${esc(x.author)}</b>${x.team ? `, ${esc(x.team)}` : ''}${d ? `, ${d}` : ''}</div>
+      <div class="sign">from <b>${esc(x.author)}</b>${x.team ? `, ${esc(x.team)}` : ''}${d ? `, ${d}` : ''}${mine[x.id] ? `<button class="edit" data-edit="${esc(x.id)}">고치기</button>` : ''}</div>
       <button class="like ${liked.has(x.id) ? 'on' : ''}" data-like="${esc(x.id)}">🙏 전수받음 ${x.likes}</button>
     </div>
   </div>`;
@@ -201,29 +208,60 @@ function draw() {
   }, 1100);
 }
 
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function openWrite(id) {
+  editingId = id || null;
+  const x = id ? list.find(v => v.id === id) : null;
+  const me = read(KEY.me, null);
+  $('wTitle').textContent = x ? '✏️ 레거시 고치기' : '✍️ 레거시 남기기';
+  $('saveBtn').textContent = x ? '고치기' : '남기기';
+  $('delBtn').style.display = x ? '' : 'none';
+  $('wPlace').value = x?.place || '';
+  $('wMenu').value = x?.menu || '';
+  $('wTip').value = x?.tip || '';
+  $('wName').value = x?.author || me?.name || '';
+  $('wTeam').value = x?.team || me?.team || '';
+  $('drawBg').classList.remove('show');
+  $('writeBg').classList.add('show'); setTimeout(() => $('wPlace').focus(), 50);
+}
+
 function save() {
   const v = id => $(id).value.trim();
   if (!v('wPlace') || !v('wTip') || !v('wName')) { toast('식당, 한마디, 이름은 꼭 남겨 주세요'); return; }
-  const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    place: v('wPlace'), menu: v('wMenu'), tip: v('wTip'), author: v('wName'), team: v('wTeam'),
-    date: new Date().toLocaleDateString('sv-SE'), likes: 0 };
-  write(KEY.me, { name: x.author, team: x.team });
-  list.push(x); render();
-  post({ action: 'add', item: x });
+  const fields = { place: v('wPlace'), menu: v('wMenu'), tip: v('wTip'), author: v('wName'), team: v('wTeam') };
+  write(KEY.me, { name: fields.author, team: fields.team });
+  if (editingId) {
+    const x = list.find(v => v.id === editingId);
+    Object.assign(x, fields); render();
+    post({ action: 'update', id: x.id, key: mine[x.id], item: fields });
+    toast('고쳤어요');
+  } else {
+    const x = { id: newId(), ...fields, date: new Date().toLocaleDateString('sv-SE'), likes: 0 };
+    mine[x.id] = newId() + newId(); write(KEY.mine, mine);
+    list.push(x); render();
+    post({ action: 'add', item: x, key: mine[x.id] });
+    toast('레거시를 남겼어요. 다음 사람이 고마워할 거예요 📜');
+  }
   $('writeBg').classList.remove('show');
-  ['wPlace', 'wMenu', 'wTip'].forEach(id => $(id).value = '');
-  toast('레거시를 남겼어요. 다음 사람이 고마워할 거예요 📜');
+}
+
+function remove() {
+  const x = list.find(v => v.id === editingId);
+  if (!x || !confirm(`'${x.place}' 레거시를 지울까요?`)) return;
+  list = list.filter(v => v.id !== x.id); render();
+  post({ action: 'delete', id: x.id, key: mine[x.id] });
+  delete mine[x.id]; write(KEY.mine, mine);
+  $('writeBg').classList.remove('show');
+  toast('지웠어요');
 }
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200); }
 
 $('drawBtn').onclick = draw;
-$('writeBtn').onclick = () => {
-  const me = read(KEY.me, null);
-  if (me) { $('wName').value ||= me.name; $('wTeam').value ||= me.team; }
-  $('writeBg').classList.add('show'); setTimeout(() => $('wPlace').focus(), 50);
-};
+$('writeBtn').onclick = () => openWrite(null);
 $('saveBtn').onclick = save;
+$('delBtn').onclick = remove;
 $('search').oninput = render;
 $('setBtn').onclick = () => {
   const v = prompt('구글 Apps Script 웹 앱 주소 (비우면 체험 모드)', api());
@@ -233,6 +271,7 @@ $('setBtn').onclick = () => {
 };
 document.addEventListener('click', e => {
   const l = e.target.closest('[data-like]'); if (l) like(l.dataset.like);
+  const ed = e.target.closest('[data-edit]'); if (ed) openWrite(ed.dataset.edit);
   const c = e.target.closest('[data-close]'); if (c) $(c.dataset.close).classList.remove('show');
   if (e.target.classList.contains('modal-bg')) e.target.classList.remove('show');
 });
