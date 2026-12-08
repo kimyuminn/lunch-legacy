@@ -5,7 +5,8 @@
  * 3. 배포 > 새 배포 > 웹 앱 (실행 사용자: 나, 액세스 권한: 모든 사용자)
  * 4. 나온 주소를 index.html 의 API_URL 에 넣기
  *
- * key 칸은 글쓴이만 고치고 지울 수 있게 하는 열쇠예요. 화면에는 내보내지 않아요.
+ * 수정은 누구나 할 수 있고, 지우기는 글쓴이만 할 수 있어요.
+ * key 칸은 글쓴이 확인용 열쇠예요. 화면에는 내보내지 않아요.
  */
 const COLS = ['id', 'place', 'menu', 'tip', 'author', 'team', 'date', 'likes', 'key'];
 const EDITABLE = ['place', 'menu', 'tip', 'author', 'team'];
@@ -52,16 +53,17 @@ function doPost(e) {
       const x = Object.assign({}, body.item, { likes: 0, key: body.key });
       sh.appendRow(COLS.map(k => clip(x[k])));
 
-    } else if (body.action === 'like') {
+    } else if (body.action === 'like' || body.action === 'unlike') {
       const r = findRow(sh, body.id);
       if (r > 0) {
         const cell = sh.getRange(r, COLS.indexOf('likes') + 1);
-        cell.setValue(String((Number(cell.getDisplayValue()) || 0) + 1));
+        const n = (Number(cell.getDisplayValue()) || 0) + (body.action === 'like' ? 1 : -1);
+        cell.setValue(String(Math.max(0, n)));
       }
 
     } else if (body.action === 'update') {
       const r = findRow(sh, body.id);
-      if (r < 0 || !keyOk(sh, r, body.key)) return json({ ok: false, error: 'not allowed' });
+      if (r < 0) return json({ ok: false, error: 'not found' });
       EDITABLE.forEach(k => {
         if (k in body.item) sh.getRange(r, COLS.indexOf(k) + 1).setValue(clip(body.item[k]));
       });

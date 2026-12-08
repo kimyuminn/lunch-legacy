@@ -109,8 +109,8 @@
     <label>다음 사람에게 남기는 한마디</label>
     <textarea id="wTip" maxlength="120" placeholder="12시 5분 전에 가야 자리 있어요. 사장님께 면 많이 달라고 하세요."></textarea>
     <div class="two">
-      <div><label>남기는 사람</label><input id="wName" maxlength="15" placeholder="이름이나 별명" /></div>
-      <div><label>팀</label><input id="wTeam" maxlength="15" placeholder="예: 경영지원실" /></div>
+      <div><label>남기는 사람 (선택)</label><input id="wName" maxlength="15" placeholder="비우면 익명" /></div>
+      <div><label>팀 (선택)</label><input id="wTeam" maxlength="15" placeholder="예: 경영지원실" /></div>
     </div>
     <div class="row">
       <button class="btn danger" id="delBtn">지우기</button>
@@ -128,7 +128,7 @@
 
 <script>
 /* 구글 시트를 연결했다면 Apps Script 웹 앱 주소를 여기에 넣어 주세요. 비워 두면 이 브라우저에만 저장돼요. */
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbySzDj1qyZsautAsqxrLDTPtRKrjt-ddCyd-dI6TY9UZ_w73CvqPINMypYLUTb4ujX_aQ/exec';
 
 const KEY = { data: 'legacy-data', liked: 'legacy-liked', me: 'legacy-me', api: 'legacy-api', mine: 'legacy-mine' };
 const api = () => (localStorage.getItem(KEY.api) || API_URL).trim();
@@ -175,7 +175,7 @@ function cardHtml(x) {
     ${x.menu ? `<div class="order"><b>꼭 시킬 것</b> ${esc(x.menu)}</div>` : ''}
     <div class="tip">“${esc(x.tip)}”</div>
     <div class="foot">
-      <div class="sign">from <b>${esc(x.author)}</b>${x.team ? `, ${esc(x.team)}` : ''}${d ? `, ${d}` : ''}${mine[x.id] ? `<button class="edit" data-edit="${esc(x.id)}">고치기</button>` : ''}</div>
+      <div class="sign">from <b>${esc(x.author || '익명의 전수자')}</b>${x.team ? `, ${esc(x.team)}` : ''}${d ? `, ${d}` : ''}<button class="edit" data-edit="${esc(x.id)}">수정</button></div>
       <button class="like ${liked.has(x.id) ? 'on' : ''}" data-like="${esc(x.id)}">🙏 전수받음 ${x.likes}</button>
     </div>
   </div>`;
@@ -190,11 +190,12 @@ function render() {
 
 function like(id) {
   const x = list.find(v => v.id === id); if (!x) return;
-  if (liked.has(id)) { toast('이미 전수받은 레거시예요'); return; }
-  liked.add(id); write(KEY.liked, [...liked]);
-  x.likes++; render();
-  post({ action: 'like', id });
-  toast('전수 완료! 맛있게 드세요 🍚');
+  const on = !liked.has(id);
+  on ? liked.add(id) : liked.delete(id);
+  write(KEY.liked, [...liked]);
+  x.likes = Math.max(0, x.likes + (on ? 1 : -1)); render();
+  post({ action: on ? 'like' : 'unlike', id });
+  toast(on ? '전수 완료! 맛있게 드세요 🍚' : '전수받음을 취소했어요');
 }
 
 function draw() {
@@ -214,9 +215,9 @@ function openWrite(id) {
   editingId = id || null;
   const x = id ? list.find(v => v.id === id) : null;
   const me = read(KEY.me, null);
-  $('wTitle').textContent = x ? '✏️ 레거시 고치기' : '✍️ 레거시 남기기';
-  $('saveBtn').textContent = x ? '고치기' : '남기기';
-  $('delBtn').style.display = x ? '' : 'none';
+  $('wTitle').textContent = x ? '✏️ 레거시 수정' : '✍️ 레거시 남기기';
+  $('saveBtn').textContent = x ? '수정하기' : '남기기';
+  $('delBtn').style.display = x && mine[x.id] ? '' : 'none'; // 지우기는 내가 남긴 것만
   $('wPlace').value = x?.place || '';
   $('wMenu').value = x?.menu || '';
   $('wTip').value = x?.tip || '';
@@ -228,14 +229,14 @@ function openWrite(id) {
 
 function save() {
   const v = id => $(id).value.trim();
-  if (!v('wPlace') || !v('wTip') || !v('wName')) { toast('식당, 한마디, 이름은 꼭 남겨 주세요'); return; }
+  if (!v('wPlace') || !v('wTip')) { toast('식당 이름과 한마디는 꼭 남겨 주세요'); return; }
   const fields = { place: v('wPlace'), menu: v('wMenu'), tip: v('wTip'), author: v('wName'), team: v('wTeam') };
   write(KEY.me, { name: fields.author, team: fields.team });
   if (editingId) {
     const x = list.find(v => v.id === editingId);
     Object.assign(x, fields); render();
-    post({ action: 'update', id: x.id, key: mine[x.id], item: fields });
-    toast('고쳤어요');
+    post({ action: 'update', id: x.id, item: fields });
+    toast('수정했어요');
   } else {
     const x = { id: newId(), ...fields, date: new Date().toLocaleDateString('sv-SE'), likes: 0 };
     mine[x.id] = newId() + newId(); write(KEY.mine, mine);
